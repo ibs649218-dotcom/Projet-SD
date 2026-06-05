@@ -1,7 +1,111 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <time.h>
+
+#ifndef ETUDIANT_H
+#define ETUDIANT_H
+
+#define MAX_NOTES 20
+#define MAX_NOM 50
+
+typedef struct
+{
+    int id_note;
+    char matiere[MAX_NOM];
+    float valeur;        // entre 0 et 20
+    char semestre[10];   // ex: "S1", "S2"
+    long date_timestamp; // date en secondes Unix
+} Note;
+
+typedef struct
+{
+    int id; // clé primaire
+    char nom[MAX_NOM];
+    char prenom[MAX_NOM];
+    int age;
+    float moyenne;
+    Note notes[MAX_NOTES]; // tableau interne de notes
+    int nb_notes;          // nombre de notes actuellement stockées
+} Etudiant;
+
+// Fonctions utilitaires
+void afficher_etudiant(const Etudiant *e);
+float calculer_moyenne(const Etudiant *e);
+
+#endif
+
+void afficher_etudiant(const Etudiant *e)
+{
+    printf("ID: %d | %s %s | Age: %d | Moyenne: %.2f\n",
+           e->id, e->prenom, e->nom, e->age, e->moyenne);
+}
+
+float calculer_moyenne(const Etudiant *e)
+{
+    if (e->nb_notes == 0)
+        return 0.0f;
+    float somme = 0.0f;
+    for (int i = 0; i < e->nb_notes; i++)
+        somme += e->notes[i].valeur;
+    return somme / e->nb_notes;
+}
+
+#include <stdio.h>
+#include <string.h>
+#include "etudiant.h"
+
+void ts_init(TableauStatique *ts)
+{
+    ts->taille = 0;
+}
+
+int ts_inserer(TableauStatique *ts, Etudiant e)
+{
+    if (ts->taille >= CAPACITE_MAX)
+    {
+        printf("Erreur : tableau plein !\n");
+        return -1;
+    }
+    ts->data[ts->taille] = e;
+    ts->taille++;
+    return 0;
+}
+
+Etudiant *ts_rechercher_id(TableauStatique *ts, int id)
+{
+    for (int i = 0; i < ts->taille; i++)
+    {
+        if (ts->data[i].id == id)
+            return &ts->data[i];
+    }
+    return NULL; // pas trouvé
+}
+
+int ts_supprimer(TableauStatique *ts, int id)
+{
+    for (int i = 0; i < ts->taille; i++)
+    {
+        if (ts->data[i].id == id)
+        {
+            // on décale tout vers la gauche
+            for (int j = i; j < ts->taille - 1; j++)
+                ts->data[j] = ts->data[j + 1];
+            ts->taille--;
+            return 0;
+        }
+    }
+    return -1; // pas trouvé
+}
+
+void ts_afficher_tout(const TableauStatique *ts)
+{
+    for (int i = 0; i < ts->taille; i++)
+        afficher_etudiant(&ts->data[i]);
+}
 
 int main(void)
 {
-    printf("Bonjour ASD !\n");
     return 0;
 }
